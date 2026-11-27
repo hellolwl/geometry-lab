@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometry Lab: Geometry and Basic Trigonometry</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#ffffff; --ink:#182033; --muted:#5b667d; --line:#d9deea;
+  --accent:#2f5bd7; --accent-ink:#ffffff;
+  --body-a:#7ea0ee; --body-b:#5f84de; --body-top:#b8ccf8; --edge:#25397a;
+  --lid:#9fd8c4; --lid-edge:#1f6f58; --circ:#e0680b; --water:#38b6e8;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10141e; --card:#192030; --ink:#e9edf7; --muted:#9ca8c2; --line:#2c3650;
+    --accent:#7d9dff; --accent-ink:#0c1226;
+    --body-a:#4a6cc4; --body-b:#3a58a8; --body-top:#7796e4; --edge:#c2d0fa;
+    --lid:#357a66; --lid-edge:#a5e6d1; --circ:#ff9b45; --water:#1f8fc4;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.4rem;margin:4px 0 2px;line-height:1.25}
+.zh{color:var(--muted);font-size:.92em}
+p{margin:0}
+[hidden]{display:none!important}
+#topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:.9rem;color:var(--muted)}
+#home{border-radius:999px;min-height:40px;padding:6px 16px;color:var(--ink)}
+.lesson{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;min-height:64px}
+.lesson:focus-visible{outline:3px solid var(--circ);outline-offset:2px}
+.num{flex:0 0 32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700}
+#view-home h2{margin:20px 0 8px}
+#lcv{height:370px}
+#lflip{width:100%;margin-top:8px}
+#lcaption{min-height:3.2em;text-align:center;font-weight:600}
+#lcaption .zh{display:block;font-weight:400}
+#lplay{flex:0 0 112px;white-space:nowrap;padding-left:4px;padding-right:4px;font-size:.92rem;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+#lmath div{padding:5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#lmath div:last-child{border-bottom:0}
+#lmath b{color:var(--accent)}
+ul{margin:0;padding-left:1.2em}
+li{margin-bottom:6px}
+.q{padding:10px 0;border-top:1px solid var(--line)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opts button{flex:1 1 90px}
+.opts button.right{border:2px solid var(--lid-edge);background:var(--lid);color:var(--ink);font-weight:700}
+.opts button.wrong{border:2px dashed var(--circ)}
+.why{margin-top:6px;min-height:1.4em}
+#pager{display:flex;justify-content:space-between;gap:8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 10px;min-height:44px}
+button[aria-selected="true"],#play{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button[aria-selected="true"] .zh{color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--circ);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+canvas{display:block;width:100%;height:370px}
+#caption{min-height:3.2em;text-align:center;font-weight:600}
+#caption .zh{display:block;font-weight:400}
+.row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.row label{flex:0 0 88px;font-size:.92rem}
+.row input{flex:1;min-width:0;accent-color:var(--accent);height:32px}
+.row output{flex:0 0 2.4em;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+#play{flex:0 0 112px;white-space:nowrap;padding-left:4px;padding-right:4px;font-size:.92rem}
+#math div{padding:5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#math div:last-child{border-bottom:0}
+#math b{color:var(--accent)}
+.o{color:var(--circ);font-weight:700}
+h2{font-size:1.05rem;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;vertical-align:top;padding:7px 4px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+</style>
+</head>
+<body>
+<main>
+  <nav id="topbar" aria-label="Site 导航" hidden><button id="home">← 目录 Home</button><span id="where"></span></nav>
+
+  <section id="view-home">
+    <h1>Geometry Lab</h1>
+    <p class="zh">几何与基础三角：看动画，懂推导，做练习。建议按顺序学。</p>
+    <h2>Geometry <span class="zh">几何</span></h2>
+    <div id="list-geo"></div>
+    <h2>Basic Trigonometry <span class="zh">基础三角</span></h2>
+    <div id="list-trig"></div>
+  </section>
+
+  <section id="view-solids" hidden>
+  <h1 id="title">Cylinder: why &times; h?</h1>
+  <p class="zh" id="subtitle">圆柱体：为什么是"圆 &times; h"？</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-vol" aria-selected="true">Volume<br><span class="zh">体积</span></button>
+    <button role="tab" id="tab-net" aria-selected="false">Surface area<br><span class="zh">表面积</span></button>
+  </div>
+
+  <div class="card">
+    <canvas id="cv" role="img" aria-label="Cylinder animation"></canvas>
+    <p id="caption" aria-live="polite"></p>
+    <div class="row">
+      <button id="play">Play 播放</button>
+      <input id="prog" type="range" min="0" max="1000" value="0" aria-label="Animation progress 动画进度">
+    </div>
+    <div class="row"><label for="r">radius r<br><span class="zh">半径</span></label><input id="r" type="range" min="1" max="6" value="3"><output id="rOut">3</output></div>
+    <div class="row"><label for="h">height h<br><span class="zh">高</span></label><input id="h" type="range" min="1" max="10" value="5"><output id="hOut">5</output></div>
+  </div>
+
+  <div class="card" id="math"></div>
+
+  <div class="card" id="tbl-cyl">
+    <h2>Which one? <span class="zh">题目问的是哪一个？</span></h2>
+    <table>
+      <tr><th></th><th>Volume 体积</th><th>Side area 侧面积</th></tr>
+      <tr><td>Formula<br><span class="zh">公式</span></td><td>&pi;r&sup2; &times; h<br><span class="zh">圆的面积 &times; h</span></td><td>2&pi;r &times; h<br><span class="zh">圆的周长 &times; h</span></td></tr>
+      <tr><td>Units<br><span class="zh">单位</span></td><td>units&sup3;</td><td>units&sup2;</td></tr>
+      <tr><td>Clue words<br><span class="zh">关键词</span></td><td>fill, hold, capacity<br><span class="zh">装满、能装多少</span></td><td>label, wrap, paint the side<br><span class="zh">贴标签、包一圈、刷侧面</span></td></tr>
+    </table>
+    <p class="zh" style="margin-top:8px">Total surface area 总表面积 = 侧面积 + 两个圆 = 2&pi;rh + 2&pi;r&sup2;。读题时看清有几个底面要算。</p>
+  </div>
+
+  <div class="card" id="tbl-cone" hidden>
+    <h2>Which one? <span class="zh">题目问的是哪一个？</span></h2>
+    <table>
+      <tr><th></th><th>Volume 体积</th><th>Side area 侧面积</th></tr>
+      <tr><td>Formula<br><span class="zh">公式</span></td><td>&#8531;&pi;r&sup2;h<br><span class="zh">同底同高圆柱的三分之一</span></td><td>&pi;r&#8467;<br><span class="zh">扇形面积</span></td></tr>
+      <tr><td>Which height<br><span class="zh">用哪个高</span></td><td>h, straight up<br><span class="zh">垂直高度</span></td><td>&#8467;, slant height<br><span class="zh">斜高</span></td></tr>
+      <tr><td>Units<br><span class="zh">单位</span></td><td>units&sup3;</td><td>units&sup2;</td></tr>
+      <tr><td>Clue words<br><span class="zh">关键词</span></td><td>fill, hold, capacity<br><span class="zh">装满、能装多少</span></td><td>paper, wrap, party hat<br><span class="zh">用多少纸、包一圈、派对帽</span></td></tr>
+    </table>
+    <p class="zh" style="margin-top:8px">Total surface area 总表面积 = &pi;r&#8467; + &pi;r&sup2;。题目只给 r 和 h 时，先用勾股定理求斜高：&#8467;&sup2; = r&sup2; + h&sup2;。</p>
+  </div>
+  </section>
+
+  <section id="view-lesson" hidden>
+    <h1 id="ltitle"></h1>
+    <p class="zh" id="lsubtitle"></p>
+    <div class="tabs" id="ltabs" role="tablist"></div>
+    <div class="card">
+      <canvas id="lcv" role="img"></canvas>
+      <p id="lcaption" aria-live="polite"></p>
+      <div class="row">
+        <button id="lplay">Play 播放</button>
+        <input id="lprog" type="range" min="0" max="1000" value="0" aria-label="Animation progress 动画进度">
+      </div>
+      <div id="lsliders"></div>
+      <button id="lflip" hidden></button>
+    </div>
+    <div class="card" id="lmath"></div>
+  </section>
+
+  <div id="extra" hidden></div>
+  <nav id="pager" aria-label="Lessons 课程" hidden><button id="prev"></button><button id="next"></button></nav>
+</main>
+
+<script src="core.js"></script>
+<script src="geometry.js"></script>
+<script src="trig.js"></script>
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var $=function(id){return document.getElementById(id);};
+var shape="cyl",saved={cyl:[3,5],cone:[3,4]},mode="vol",t=0,r=3,h=5,playing=false,last=null,W=360,H=370;
+
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+var C={};
+function loadColors(){["--water","--ink","--muted","--card","--body-a","--body-b","--body-top","--edge","--lid","--lid-edge","--circ"].forEach(function(k){C[k.slice(2)]=css(k);});}
+function clamp(x){return Math.max(0,Math.min(1,x));}
+function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;}
+function lerp(a,b,x){return a+(b-a)*x;}
+function dec(x){return (Math.round(x*10)/10).toFixed(1);}
+function piTxt(k){return k===1?"π":k+"π";}
+
+function darken(hex,k){
+  var n=parseInt(hex.slice(1),16);
+  return "rgb("+[n>>16&255,n>>8&255,n&255].map(function(v){return Math.round(v*(1-k));}).join(",")+")";
+}
+function poly(pts,fill,stroke,lw){
+  ctx.beginPath();
+  pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.5;ctx.stroke();}
+}
+function text(s,x,y,size,color,bold){
+  ctx.font=(bold?"700 ":"400 ")+size+"px system-ui,-apple-system,sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.lineWidth=4;ctx.lineJoin="round";ctx.strokeStyle=C.card;ctx.strokeText(s,x,y);
+  ctx.fillStyle=color||C.ink;ctx.fillText(s,x,y);
+}
+
+/* ---------- volume: stack 1-unit layers ---------- */
+function drawVolume(){
+  var phi=0.42,cp=Math.cos(phi),sp=Math.sin(phi);
+  var rr=Math.max(r,4),hh=Math.max(h,6);
+  var s=Math.min((W-120)/(2*rr),(H-80)/(hh*cp+2*rr*sp+1));
+  var cx=W/2,total=(h*cp+2*r*sp)*s,base=(H+total)/2-r*sp*s;
+  function Y(y){return base-y*cp*s;}
+  var rx=r*s,ry=r*sp*s;
+  function ring(y,a0,a1){
+    var p=[];for(var i=0;i<=40;i++){var a=lerp(a0,a1,i/40);p.push([cx+rx*Math.cos(a),Y(y)+ry*Math.sin(a)]);}return p;
+  }
+  /* ghost of the full cylinder */
+  ctx.setLineDash([5,5]);
+  poly(ring(h,0,Math.PI*2),null,C.muted,1);
+  poly(ring(0,0,Math.PI*2),null,C.muted,1);
+  poly([[cx-rx,Y(0)],[cx-rx,Y(h)]],null,C.muted,1);
+  poly([[cx+rx,Y(0)],[cx+rx,Y(h)]],null,C.muted,1);
+  ctx.setLineDash([]);
+
+  var n=t*h;
+  for(var i=0;i<h;i++){
+    var f=clamp(n-i);if(f<=0)break;
+    var drop=(1-ease(f))*2.2;
+    var y0=i+drop,y1=i+1+drop;
+    ctx.globalAlpha=clamp(f*2.5);
+    var side=ring(y1,0,Math.PI).concat(ring(y0,Math.PI,0));
+    poly(side,i%2?C["body-b"]:C["body-a"],C.edge,1.2);
+    poly(ring(y1,0,Math.PI*2),C["body-top"],C.edge,1.2);
+    if(h*cp*s/h>=13) text(String(i+1),cx,(Y(y0)+Y(y1))/2+ry,12,C.ink,true);
+    ctx.globalAlpha=1;
+  }
+  var shown=Math.min(h,Math.floor(n+1e-6));
+  var topY=Math.max(1,Math.ceil(n-1e-6));
+  if(n>0){
+    var f2=clamp(n-(topY-1)),yt=topY+(1-ease(f2))*2.2;
+    poly([[cx,Y(yt)],[cx+rx,Y(yt)]],null,C.circ,3);
+    text("r = "+r,cx+rx/2,Y(yt)-10,13,C.circ,true);
+  }
+  /* height bracket */
+  var bx=Math.max(18,cx-rx-18);
+  poly([[bx,Y(0)],[bx,Y(h)]],null,C.ink,1.5);
+  poly([[bx-5,Y(0)],[bx+5,Y(0)]],null,C.ink,1.5);
+  poly([[bx-5,Y(h)],[bx+5,Y(h)]],null,C.ink,1.5);
+  text("h = "+h,Math.max(26,bx-4),(Y(0)+Y(h))/2,13,C.ink,true);
+  text("layers 层数: "+shown+" / "+h,W/2,16,14,C.ink,true);
+}
+
+/* ---------- surface area: lids off, side unrolls ---------- */
+function drawNet(){
+  var a=ease(clamp(t/0.35))*Math.PI/2;
+  var u=ease(clamp((t-0.35)/0.65));
+  var phi=0.42*(1-ease(t)),cp=Math.cos(phi),sp=Math.sin(phi);
+  var w=2*Math.PI*r;
+  var s1=Math.min((W-20)/w,(H-40)/(h+4*r));
+  var s0=Math.min(s1*2.2,(W-90)/(2*r),(H-60)/(h+4*r*0.8));
+  s0=Math.max(s0,s1);
+  var s=lerp(s0,s1,ease(t));
+  function P(x,y,z){return [W/2+x*s,H/2-(y*cp-(z-r*u)*sp)*s];}
+  var k=(1-u)/r;
+  function S(arc,y){
+    var x,z;
+    if(k<1e-5){x=arc;z=r;}else{x=Math.sin(k*arc)/k;z=r-(1-Math.cos(k*arc))/k;}
+    return {x:x,y:y,z:z};
+  }
+  function PS(arc,y){var q=S(arc,y);return P(q.x,q.y,q.z);}
+  function lid(sign){
+    var p=[];
+    for(var i=0;i<=60;i++){
+      var b=i/60*Math.PI*2,x=r*Math.sin(b),v=r*(1-Math.cos(b));
+      p.push(P(x,sign*(h/2+v*Math.sin(a)),r-v*Math.cos(a)));
+    }
+    return p;
+  }
+  var bottom=lid(-1);
+  poly(bottom,C.lid,C.circ,2.5);
+
+  var N=90,strips=[],i;
+  for(i=0;i<N;i++){
+    var s_a=-Math.PI*r+i*w/N,s_b=s_a+w/N,m=(s_a+s_b)/2;
+    var q=S(m,0),ang=k*m;
+    var nz=Math.cos(ang),ny=0;
+    var facing=nz*cp+ny*sp;
+    strips.push({a:s_a,b:s_b,d:q.z*cp,f:facing});
+  }
+  strips.sort(function(p,q){return p.d-q.d;});
+  strips.forEach(function(st){
+    var quad=[PS(st.a,h/2),PS(st.b,h/2),PS(st.b,-h/2),PS(st.a,-h/2)];
+    var front=st.f>=0;
+    var col=front?darken(C["body-a"],(1-st.f)*0.28):darken(C["body-b"],0.3);
+    poly(quad,col);
+    poly(quad.concat([quad[0]]),null,col,1);
+    poly([quad[0],quad[1]],null,C.circ,3);
+    poly([quad[3],quad[2]],null,C.circ,3);
+  });
+  if(u>0.02)[-Math.PI*r,Math.PI*r].forEach(function(e){
+    poly([PS(e,h/2),PS(e,-h/2)],null,C.edge,1.5);
+  });
+  var top=lid(1);
+  poly(top,C.lid,C.circ,2.5);
+
+  /* labels */
+  if(t<0.04){
+    var m0=P(-r,0,0);
+    text("h = "+h,Math.max(28,m0[0]-30),m0[1],13,C.ink,true);
+    var c0=P(0,h/2,0),c1=P(r,h/2,0);
+    poly([c0,c1],null,C.ink,2);
+    text("r = "+r,(c0[0]+c1[0])/2,c0[1]-10,13,C.ink,true);
+  }
+  if(t>0.96){
+    ctx.globalAlpha=clamp((t-0.96)/0.04);
+    var pw=w*s,ph=h*s,cy=P(0,0,r)[1];
+    var topC=P(0,h/2+r,r),botC=P(0,-h/2-r,r);
+    var lidTxt="πr² = "+piTxt(r*r);
+    text(lidTxt,topC[0],topC[1],r*s>34?13:11,C.ink,true);
+    text(lidTxt,botC[0],botC[1],r*s>34?13:11,C.ink,true);
+    if(ph>=76){
+      text("width = 2πr = "+piTxt(2*r),W/2,cy-ph/2+16,13,C.ink,true);
+      text("area = "+piTxt(2*r*h),W/2,cy+4,16,C.ink,true);
+      text("侧面 = 长方形",W/2,cy+24,12,C.ink,false);
+    }else if(ph>=34){
+      text("2πr × h = "+piTxt(2*r*h),W/2,cy,13,C.ink,true);
+    }else{
+      var tx=W/2-(pw/2+r*s)/2;
+      text("side 侧面",tx,cy-ph/2-30,12,C.ink,true);
+      text("= "+piTxt(2*r*h),tx,cy-ph/2-13,13,C.ink,true);
+    }
+    var lx=W/2-pw/2+(pw>250?30:22);
+    if(ph>=34) text("h = "+h,Math.max(26,lx),cy+(ph>=76?ph/2-14:0),12,C.ink,true);
+    ctx.globalAlpha=1;
+  }
+}
+
+
+/* ---------- cone volume: three cones fill the cylinder ---------- */
+function drawConeVol(){
+  var k=0.26,rr=Math.max(r,3),hh=Math.max(h,4);
+  var s=Math.min((W-150)/(2*rr),(H-70)/(2*hh+3*rr*k));
+  var cx=W/2+8,rx=r*s,ry=r*s*k,hp=h*s,gap=ry+14;
+  var total=2*hp+gap+2*ry;
+  var rim=(H+22-total)/2+ry,tip=rim+hp,top=tip+gap,bot=top+hp;
+  function ring(y,a,b,a0,a1){
+    var p=[];for(var i=0;i<=40;i++){var g=lerp(a0,a1,i/40);p.push([cx+a*Math.cos(g),y+b*Math.sin(g)]);}return p;
+  }
+  var coneFrac=0,done=3;
+  if(t<1){
+    var seg=Math.min(2,Math.floor(t*3)),q=t*3-seg;
+    var d=clamp((q-0.3)/0.7);
+    coneFrac=q<0.3?(seg===0?1:ease(q/0.3)):1-d;
+    done=seg+d;
+  }
+  var level=bot-hp*done/3;
+  /* water in cylinder */
+  if(done>0){
+    ctx.globalAlpha=0.85;
+    poly(ring(level,rx,ry,Math.PI,0).concat(ring(bot,rx,ry,0,Math.PI)),C.water);
+    poly(ring(level,rx,ry,0,Math.PI*2),C.water,C.edge,1);
+    ctx.globalAlpha=1;
+  }
+  [1,2].forEach(function(i){
+    ctx.setLineDash([4,4]);poly(ring(bot-hp*i/3,rx,ry,0,Math.PI),null,C.muted,1);ctx.setLineDash([]);
+    if(hp>=42)text(i+"/3",cx+rx+18,bot-hp*i/3,12,C.muted,true);
+  });
+  text("full",cx+rx+20,top,12,C.muted,true);
+  /* stream */
+  if(t<1&&coneFrac>0&&coneFrac<1&&(t*3)%1>0.3) poly([[cx,tip],[cx,level]],null,C.water,4);
+  poly(ring(bot,rx,ry,0,Math.PI),null,C.edge,1.8);
+  poly([[cx-rx,top],[cx-rx,bot]],null,C.edge,1.8);
+  poly([[cx+rx,top],[cx+rx,bot]],null,C.edge,1.8);
+  poly(ring(top,rx,ry,0,Math.PI*2),null,C.edge,1.8);
+  /* cone, tip down */
+  if(coneFrac>0.0005){
+    var c=Math.pow(coneFrac,1/3),wy=tip-hp*c;
+    ctx.globalAlpha=0.85;
+    poly(ring(wy,rx*c,ry*c,Math.PI,0).reverse().concat([[cx,tip]]),C.water);
+    poly(ring(wy,rx*c,ry*c,0,Math.PI*2),C.water,C.edge,1);
+    ctx.globalAlpha=1;
+  }
+  poly([[cx-rx,rim],[cx,tip],[cx+rx,rim]],null,C.edge,1.8);
+  poly(ring(rim,rx,ry,0,Math.PI*2),null,C.edge,1.8);
+  poly([[cx,rim],[cx+rx,rim]],null,C.circ,3);
+  text("r = "+r,cx+rx/2,rim-10,13,C.circ,true);
+  var lx=Math.max(36,cx-rx-40);
+  [[rim,tip,"cone 圆锥"],[top,bot,"cylinder 圆柱"]].forEach(function(a){
+    var m=(a[0]+a[1])/2;
+    if(hp>=34){text(a[2],lx,m-9,12,C.ink,true);text("h = "+h,lx,m+9,13,C.ink,false);}
+    else text(a[2],lx,m,12,C.ink,true);
+  });
+  text("cones poured 倒了几杯: "+Math.floor(done+1e-6)+" / 3",W/2,14,14,C.ink,true);
+}
+
+/* ---------- cone surface: open the base, flatten the side into a sector ---------- */
+function slant(){return Math.sqrt(r*r+h*h);}
+function coneGeo(tt){
+  var l=slant(),g=ease(clamp(tt/0.35))*Math.PI/2,u=ease(clamp((tt-0.35)/0.65));
+  var al=Math.atan2(r,h)*(1-u),be=lerp(Math.asin(r/l),Math.PI/2,u);
+  var cb=Math.cos(be),sb=Math.sin(be),phi=0.42*(1-ease(tt));
+  var A=[0,h,0],X=[1,0,0],e=[0,-Math.cos(al),Math.sin(al)],n=[0,Math.sin(al),Math.cos(al)];
+  function mix(a,v,b,w){return [a*v[0]+b*w[0],a*v[1]+b*w[1],a*v[2]+b*w[2]];}
+  function add(v,w){return [v[0]+w[0],v[1]+w[1],v[2]+w[2]];}
+  var ax=mix(cb,e,-sb,n),na=mix(sb,e,cb,n);
+  function radial(th){var ps=th*r/(l*sb);return mix(Math.cos(ps),na,Math.sin(ps),X);}
+  function pt(th,d){return add(A,mix(d*cb,ax,d*sb,radial(th)));}
+  function normal(th){return mix(cb,radial(th),-sb,ax);}
+  var B=add(A,mix(l,e,0,e)),dv=[0,-Math.sin(g),-Math.cos(g)];
+  function disk(a,v){return add(add(B,[a,0,0]),mix(v,dv,0,dv));}
+  var base=[];for(var i=0;i<=60;i++){var b=i/60*Math.PI*2;base.push(disk(r*Math.sin(b),r*(1-Math.cos(b))));}
+  function flat(q){return [q[0],q[1]*Math.cos(phi)-q[2]*Math.sin(phi)];}
+  var all=base.concat([A]);for(var j=0;j<=60;j++)all.push(pt(-Math.PI+j/60*Math.PI*2,l));
+  var xs=all.map(function(q){return flat(q)[0];}),ys=all.map(function(q){return flat(q)[1];});
+  var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  var side=t<0.04?110:30;
+  return {l:l,u:u,phi:phi,A:A,pt:pt,normal:normal,base:base,disk:disk,flat:flat,
+    mx:(x0+x1)/2,my:(y0+y1)/2,fit:Math.min((W-side)/(x1-x0),(H-36)/(y1-y0))};
+}
+function drawConeNet(){
+  var G=coneGeo(t),s0=coneGeo(0).fit,s1=coneGeo(1).fit;
+  var s=Math.min(lerp(Math.min(s0*0.85,s1*2),s1,ease(t)),G.fit);
+  var cp=Math.cos(G.phi),sp=Math.sin(G.phi),l=G.l;
+  function P(q){var f=G.flat(q);return [W/2+(f[0]-G.mx)*s,H/2-(f[1]-G.my)*s];}
+  poly(G.base.map(P),C.lid,C.circ,2.5);
+  var N=90,st=[],i;
+  for(i=0;i<N;i++){
+    var a=-Math.PI+i/N*Math.PI*2,b=a+Math.PI*2/N,m=(a+b)/2;
+    var q=G.pt(m,l*0.6),nv=G.normal(m);
+    st.push({a:a,b:b,d:q[1]*sp+q[2]*cp,f:nv[1]*sp+nv[2]*cp});
+  }
+  st.sort(function(p,q){return p.d-q.d;});
+  st.forEach(function(v){
+    var tri=[P(G.A),P(G.pt(v.a,l)),P(G.pt(v.b,l))];
+    var col=v.f>=0?darken(C["body-a"],(1-Math.min(1,v.f))*0.28):darken(C["body-b"],0.3);
+    poly(tri,col);poly(tri.concat([tri[0]]),null,col,1);
+    poly([tri[1],tri[2]],null,C.circ,3);
+  });
+  if(G.u>0.02)[-Math.PI,Math.PI].forEach(function(th){poly([P(G.A),P(G.pt(th,l))],null,C.edge,1.5);});
+  var lt=Number.isInteger(l)?String(l):"≈ "+l.toFixed(2);
+  if(t<0.04){
+    var A=P(G.A),O=P([0,0,0]),R=P([r,0,0]);
+    ctx.setLineDash([5,4]);poly([A,O],null,C.ink,1.5);ctx.setLineDash([]);
+    poly([O,R],null,C.ink,2);poly([A,R],null,C.circ,3);
+    text("h = "+h,O[0]-28,(A[1]+O[1])/2+8,13,C.ink,true);
+    text("r = "+r,(O[0]+R[0])/2,O[1]+13,13,C.ink,true);
+    text("ℓ "+(Number.isInteger(l)?"= ":"")+lt,Math.min(W-34,(A[0]+R[0])/2+38),(A[1]+R[1])/2-6,13,C.circ,true);
+  }
+  if(t>0.96){
+    ctx.globalAlpha=clamp((t-0.96)/0.04);
+    var mid=P(G.pt(0,l*0.55)),low=P(G.pt(0,l)),dc=P(G.disk(0,r)),ap=P(G.A),edge=P(G.pt(Math.PI,l));
+    text("side 侧面积 = πrℓ",mid[0],mid[1]-9,13,C.ink,true);
+    text("= "+sideTxt(),mid[0],mid[1]+10,15,C.ink,true);
+    if(l*s>=90)text("arc 弧长 = 2πr = "+piTxt(2*r),low[0],low[1]-13,12,C.ink,true);
+    text("ℓ "+(Number.isInteger(l)?"= ":"")+lt,Math.max(30,Math.min(W-34,lerp(ap[0],edge[0],0.32))),lerp(ap[1],edge[1],0.32),12,C.ink,true);
+    text("πr² = "+piTxt(r*r),dc[0],dc[1],r*s>34?13:11,C.ink,true);
+    ctx.globalAlpha=1;
+  }
+}
+
+/* ---------- cone text ---------- */
+function root(n){var a=1;for(var i=2;i*i<=n;i++)while(n%(i*i)===0){n/=i*i;a*=i;}return [a,n];}
+function sideTxt(){
+  var q=root(r*r+h*h),k=r*q[0];
+  return q[1]===1?piTxt(k):piTxt(k)+"√"+q[1];
+}
+function thirdTxt(n){return n%3===0?piTxt(n/3):piTxt(n)+"/3";}
+function coneCaption(){
+  if(mode==="vol"){
+    if(t<0.001)return ["Same r, same h. Fill the cone and pour it in.","同样的底、同样的高。把圆锥装满，倒进圆柱。按播放。"];
+    if(t<0.999){var n=Math.min(3,Math.floor(t*3)+1);return ["Cone "+n+" of 3. Watch the water level.","第 "+n+" 杯，看水面升到哪里。"];}
+    return ["3 cones fill 1 cylinder, so cone = ⅓ × cylinder.","3 杯正好装满，所以圆锥体积 = ⅓ × πr²h。"];
+  }
+  if(t<0.04)return ["A cone = 1 circle + 1 curved side. ℓ is the slant height.","圆锥 = 一个圆 + 一圈侧面。ℓ 是斜高，h 是垂直高度。"];
+  if(t<0.36)return ["Open the base.","打开底面。"];
+  if(t<0.96)return ["Cut the side and flatten it. Watch the orange edge.","把侧面剪开铺平，盯住橙色的边。"];
+  return ["The side is a sector: radius ℓ, arc 2πr.","侧面是扇形：半径 = 斜高 ℓ，弧长 = 底面周长。"];
+}
+function coneRows(){
+  if(mode==="vol"){
+    var n=r*r*h;
+    return ["Cylinder 圆柱: &pi; &times; "+r+"&sup2; &times; "+h+" = <b>"+piTxt(n)+"</b> units&sup3;",
+      "Cone 圆锥: &#8531; &times; "+piTxt(n)+" = <b>"+thirdTxt(n)+"</b> units&sup3;",
+      "V = &#8531;&pi;r&sup2;h &asymp; <b>"+dec(Math.PI*n/3)+"</b> units&sup3;"];
+  }
+  var l=slant(),sq=r*r+h*h,whole=Number.isInteger(l);
+  var q=root(sq),exact=whole?String(l):(q[0]>1?q[0]:"")+"√"+q[1];
+  var total=whole?piTxt(r*l+r*r):piTxt(r*r)+" + "+sideTxt();
+  return ["Slant height 斜高: &#8467; = &radic;("+r+"&sup2; + "+h+"&sup2;) = <b>"+exact+"</b>"+(whole?"":" &asymp; "+l.toFixed(2)),
+    '<span class="o">Arc 弧长 = 底面周长</span>: 2&pi; &times; '+r+" = <b>"+piTxt(2*r)+"</b> units",
+    "Part of a full circle 占整圆几分之几: 2&pi;r &divide; 2&pi;&#8467; = r/&#8467; = <b>"+r+"/"+(q[0]>1&&q[1]>1?"("+exact+")":exact)+"</b>",
+    "Side 侧面积: (r/&#8467;) &times; &pi;&#8467;&sup2; = &pi;r&#8467; = <b>"+sideTxt()+"</b> units&sup2;",
+    "Base 底面: &pi;r&sup2; = <b>"+piTxt(r*r)+"</b> units&sup2;",
+    "Total 总表面积: <b>"+total+"</b> &asymp; "+dec(Math.PI*(r*l+r*r))+" units&sup2;"];
+}
+
+function caption(){
+  var en,zh;
+  if(shape==="cone"){var cc=coneCaption();en=cc[0];zh=cc[1];}
+  else if(mode==="vol"){
+    if(t*h<1){en="Start with one thin disc, 1 unit thick.";zh="先放一片圆片，厚 1 个单位。";}
+    else if(t<0.999){en="Every layer has the same volume: πr² × 1. Stack them up.";zh="每一层一样多：底面积 × 1，一层层往上叠。";}
+    else{en=h+(h===1?" layer":" layers")+" → base area × h";zh="叠了 "+h+" 层，所以体积 = 圆的面积 × h";}
+  }else{
+    if(t<0.04){en="A can = 2 circles + 1 curved side.";zh="罐头 = 两个圆 + 一圈侧面。按播放。";}
+    else if(t<0.36){en="Open the two lids.";zh="打开上下两个盖子。";}
+    else if(t<0.96){en="Cut the side and unroll it. Watch the orange edge.";zh="把侧面剪开铺平，盯住橙色的边。";}
+    else{en="The side is a rectangle: circumference by h.";zh="侧面是长方形：宽 = 圆的周长（橙色），高 = h。";}
+  }
+  var html=en+'<span class="zh">'+zh+"</span>";
+  var el=$("caption");if(el.dataset.v!==html){el.dataset.v=html;el.innerHTML=html;}
+}
+
+function math(){
+  var rows;
+  if(shape==="cone"){rows=coneRows();}
+  else if(mode==="vol"){
+    rows=["One layer 一层: &pi; &times; "+r+"&sup2; &times; 1 = <b>"+piTxt(r*r)+"</b> units&sup3;",
+      h+(h===1?" layer":" layers")+" 层: "+piTxt(r*r)+" &times; "+h+" = <b>"+piTxt(r*r*h)+"</b> units&sup3;",
+      "V = &pi;r&sup2;h &asymp; <b>"+dec(Math.PI*r*r*h)+"</b> units&sup3;"];
+  }else{
+    rows=['<span class="o">Circumference 周长</span>: 2&pi; &times; '+r+" = <b>"+piTxt(2*r)+"</b> units",
+      "Side 侧面积: "+piTxt(2*r)+" &times; "+h+" = <b>"+piTxt(2*r*h)+"</b> units&sup2;",
+      "Two circles 两个圆: 2 &times; "+piTxt(r*r)+" = <b>"+piTxt(2*r*r)+"</b> units&sup2;",
+      "Total 总表面积: "+piTxt(2*r*h)+" + "+piTxt(2*r*r)+" = <b>"+piTxt(2*r*h+2*r*r)+"</b> &asymp; "+dec(Math.PI*(2*r*h+2*r*r))+" units&sup2;"];
+  }
+  $("math").innerHTML=rows.map(function(x){return "<div>"+x+"</div>";}).join("");
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  if(shape==="cone"){if(mode==="vol")drawConeVol();else drawConeNet();}
+  else if(mode==="vol")drawVolume();else drawNet();
+  caption();
+  $("prog").value=Math.round(t*1000);
+  $("play").textContent=playing?"Pause 暂停":(t>=1?"Replay 重播":"Play 播放");
+}
+function frame(now){
+  if(!playing)return;
+  if(last!==null){
+    var dur=shape==="cone"?(mode==="vol"?9:6.5):(mode==="vol"?Math.max(2.5,h*0.7):6);
+    t=Math.min(1,t+Math.min(0.1,(now-last)/1000)/dur);
+  }
+  last=now;
+  if(t>=1)playing=false;
+  draw();
+  if(playing)requestAnimationFrame(frame);
+}
+function play(){if(t>=1)t=0;playing=true;last=null;requestAnimationFrame(frame);draw();}
+function stop(){playing=false;}
+
+function resize(){
+  if(!cv.clientWidth)return;
+  var d=window.devicePixelRatio||1;
+  W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=Math.round(W*d);cv.height=Math.round(H*d);
+  ctx.setTransform(d,0,0,d,0,0);
+  draw();
+}
+function setMode(m){
+  stop();mode=m;t=0;
+  $("tab-vol").setAttribute("aria-selected",m==="vol");
+  $("tab-net").setAttribute("aria-selected",m==="net");
+  math();draw();
+}
+function setSliders(){
+  $("r").value=r;$("rOut").textContent=r;$("h").value=h;$("hOut").textContent=h;
+}
+function setShape(sh){
+  stop();saved[shape]=[r,h];shape=sh;r=saved[sh][0];h=saved[sh][1];
+  var cone=sh==="cone";
+  $("title").textContent=cone?"Cone: why \u2153 and \u03c0r\u2113?":"Cylinder: why \u00d7 h?";
+  $("subtitle").textContent=cone?"圆锥：为什么乘 \u2153？侧面积为什么是 \u03c0r\u2113？":'圆柱体：为什么是"圆 \u00d7 h"？';
+  $("tbl-cyl").hidden=cone;$("tbl-cone").hidden=!cone;
+  cv.setAttribute("aria-label",cone?"Cone animation":"Cylinder animation");
+  setSliders();setMode("vol");
+}
+$("tab-vol").onclick=function(){setMode("vol");};
+$("tab-net").onclick=function(){setMode("net");};
+$("play").onclick=function(){if(playing){stop();draw();}else play();};
+$("prog").oninput=function(){stop();t=this.value/1000;draw();};
+["r","h"].forEach(function(id){
+  $(id).oninput=function(){
+    if(id==="r")r=+this.value;else h=+this.value;
+    $(id+"Out").textContent=this.value;
+    math();draw();
+  };
+});
+window.addEventListener("resize",resize);
+if(window.matchMedia){
+  var mq=window.matchMedia("(prefers-color-scheme: dark)");
+  if(mq.addEventListener)mq.addEventListener("change",function(){loadColors();draw();});
+}
+loadColors();math();
+window.Lab.solids={show:function(sh){setShape(sh);resize();},stop:stop};
+window.__shape=setShape;
+window.__set=function(m,v,rv,hv){setMode(m);if(rv){r=rv;$("r").value=rv;$("rOut").textContent=rv;}if(hv){h=hv;$("h").value=hv;$("hOut").textContent=hv;}math();t=v;draw();};
+window.Lab.start();
+})();
+</script>
+</body>
+</html>
