@@ -9,6 +9,8 @@ Lab.order = [
   { id: "cone", group: "geo", title: "Cone", zh: "圆锥", note: "为什么乘 ⅓，侧面为什么是 πrℓ" },
   { id: "rotation", group: "geo", title: "Solids of rotation", zh: "旋转体", note: "看清轴、半径和高" },
   { id: "sphere", group: "geo", title: "Sphere", zh: "球体", note: "推导 4/3 πr³ 和 4πr²" },
+  { id: "diagonal", group: "geo", title: "Space diagonal", zh: "立体对角线", note: "两次勾股定理，能不能放得下" },
+  { id: "sections", group: "geo", title: "Cross sections", zh: "截面", note: "切一刀看到什么形状" },
   { id: "ratios", group: "trig", title: "sin, cos, tan", zh: "三个比值", note: "对边、邻边、斜边" },
   { id: "angles", group: "trig", title: "Special angles", zh: "特殊角", note: "30°、45°、60° 的值从哪来" },
   { id: "circle", group: "trig", title: "Unit circle", zh: "单位圆", note: "从圆上的点画出正弦曲线" }
